@@ -3,144 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI NEXA ULTRA - 2026</title>
+    <title>AI NEXA ULTRA - v3.3</title>
     <style>
         :root { --neon: #00ff88; --bg: #05070a; --glass: rgba(255, 255, 255, 0.05); }
-        
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
         body { background: var(--bg); height: 100vh; display: flex; flex-direction: column; color: white; overflow: hidden; }
 
-        /* FUNDO ANIMADO */
-        .blur-bg {
-            position: fixed; top: -50px; left: -50px; width: 200px; height: 200px;
-            background: var(--neon); filter: blur(120px); opacity: 0.2; z-index: -1; animation: float 10s infinite alternate;
-        }
-
-        @keyframes float { from { transform: translate(0,0); } to { transform: translate(100vw, 80vh); } }
-
-        /* TELA DE ENTRADA */
+        /* TELA DE ENTRADA COM ÍCONE CIRCULAR */
         #entrada {
             position: fixed; inset: 0; background: var(--bg); z-index: 2000;
-            display: flex; flex-direction: column; justify-content: center; align-items: center; transition: 1s;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
-
         .foto-perfil {
             width: 140px; height: 140px; border-radius: 50%;
             border: 2px solid var(--neon); padding: 5px; margin-bottom: 20px;
-            box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
         }
         .foto-perfil img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
         .btn-ready {
-            background: none; border: 1px solid var(--neon); color: var(--neon);
-            padding: 15px 40px; border-radius: 5px; font-weight: bold; cursor: pointer;
-            letter-spacing: 3px; transition: 0.4s;
+            background: var(--neon); border: none; color: black; padding: 15px 40px; 
+            border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;
         }
-        .btn-ready:hover { background: var(--neon); color: black; box-shadow: 0 0 50px var(--neon); }
+        .btn-ready:hover { box-shadow: 0 0 20px var(--neon); transform: scale(1.05); }
 
-        /* CHAT INTERFACE */
-        #main-chat { display: none; flex-direction: column; height: 100vh; backdrop-filter: blur(10px); }
+        /* ÁREA DE CHAT */
+        #main-chat { display: none; flex-direction: column; height: 100vh; }
+        header { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5); font-size: 14px; }
         
-        header { 
-            padding: 20px; background: rgba(0,0,0,0.5); border-bottom: 1px solid rgba(255,255,255,0.1);
-            display: flex; align-items: center; justify-content: space-between;
-        }
-
         #chat-flow { 
-            flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px;
-            scroll-behavior: smooth;
+            flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;
+            background: radial-gradient(circle at center, #111 0%, #05070a 100%);
         }
 
-        .msg { max-width: 85%; padding: 15px; border-radius: 12px; font-size: 15px; line-height: 1.6; }
-        .user { align-self: flex-end; background: var(--neon); color: black; font-weight: 500; }
-        .bot { align-self: flex-start; background: var(--glass); border: 1px solid rgba(255,255,255,0.1); }
-
-        /* INPUT AREA */
-        .input-box { 
-            padding: 20px; background: rgba(0,0,0,0.8); border-top: 1px solid rgba(255,255,255,0.1);
-            display: flex; gap: 15px;
+        /* BOLHA DE MENSAGEM CORRIGIDA */
+        .msg { 
+            max-width: 85%; 
+            padding: 12px 18px; 
+            border-radius: 18px; 
+            font-size: 16px; 
+            line-height: 1.5; 
+            word-wrap: break-word; /* CORREÇÃO PARA NÃO GRUDAR TEXTO */
+            white-space: pre-wrap;
+            display: inline-block;
         }
-        input { 
-            flex: 1; background: var(--glass); border: 1px solid rgba(255,255,255,0.1);
-            padding: 15px; border-radius: 8px; color: white; outline: none;
-        }
-        button#send { background: var(--neon); border: none; width: 50px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .user { align-self: flex-end; background: var(--neon); color: black; border-bottom-right-radius: 2px; }
+        .bot { align-self: flex-start; background: var(--glass); border: 1px solid rgba(255,255,255,0.1); border-bottom-left-radius: 2px; }
 
-        /* ANIMAÇÃO DE CARGA */
-        .loader { display: none; color: var(--neon); font-size: 12px; margin-bottom: 10px; }
+        /* INPUT */
+        .input-box { padding: 15px; background: #000; display: flex; gap: 10px; border-top: 1px solid #222; }
+        input { flex: 1; background: #111; border: 1px solid #333; padding: 12px; border-radius: 8px; color: white; outline: none; }
+        input:focus { border-color: var(--neon); }
+        button#send { background: var(--neon); border: none; width: 50px; border-radius: 8px; cursor: pointer; font-size: 18px; }
     </style>
 </head>
 <body>
-
-    <div class="blur-bg"></div>
 
     <div id="entrada">
         <div class="foto-perfil">
             <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Nexa" alt="IA">
         </div>
-        <h2 style="margin-bottom: 30px; font-weight: 200;">SISTEMA <b style="color: var(--neon);">NEXA ULTRA</b></h2>
+        <h2 style="margin-bottom: 25px; letter-spacing: 1px;">SISTEMA <span style="color:var(--neon)">NEXA ULTRA</span></h2>
         <button class="btn-ready" onclick="start()">INICIAR CONEXÃO</button>
     </div>
 
     <div id="main-chat">
         <header>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 10px; height: 10px; background: var(--neon); border-radius: 50%;"></div>
-                <span>CORE ENGINE ONLINE</span>
-            </div>
-            <small style="opacity: 0.5;">v3.0.4</small>
+            <span style="color:var(--neon)">●</span> CORE ENGINE ONLINE <small style="float:right; opacity:0.5;">v3.3</small>
         </header>
-
         <div id="chat-flow"></div>
-        <div id="loader" class="loader" style="padding-left: 20px;">NEXA está processando...</div>
-
         <div class="input-box">
-            <input type="text" id="user-in" placeholder="Envie um comando ou pergunta...">
+            <input type="text" id="user-in" placeholder="Digite sua dúvida...">
             <button id="send" onclick="ask()">➤</button>
         </div>
     </div>
 
     <script>
-        // Camuflagem da chave (não impede hackers, mas limpa o topo do código)
-        const _0x4a = "AIzaSyAH7XL3haezwgmlvIBMbPt_3XfmhPtp2M0";
+        // SUA NOVA CHAVE AQUI
+        const API_KEY = "AIzaSyB7sJxWOKXTn42Gwx-jdpquYHtCbcfcMrI"; 
 
         function start() {
-            document.getElementById('entrada').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('entrada').style.display = 'none';
-                document.getElementById('main-chat').style.display = 'flex';
-                typeWrite("Bem-vindo ao NEXA Ultra. A inteligência está pronta.", "bot");
-            }, 800);
+            document.getElementById('entrada').style.display = 'none';
+            document.getElementById('main-chat').style.display = 'flex';
+            addMsg("Sistemas carregados com sucesso. Como posso ajudar hoje?", "bot");
         }
 
         async function ask() {
             const input = document.getElementById('user-in');
-            const loader = document.getElementById('loader');
             const txt = input.value.trim();
             if(!txt) return;
 
             addMsg(txt, "user");
             input.value = "";
-            loader.style.display = "block";
 
             try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${_0x4a}`, {
+                // Chamada para a inteligência artificial do Google
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ contents: [{ parts: [{ text: txt }] }] })
                 });
 
                 const data = await res.json();
-                loader.style.display = "none";
                 
-                if(data.candidates) {
-                    typeWrite(data.candidates[0].content.parts[0].text, "bot");
+                if(data.candidates && data.candidates[0].content) {
+                    addMsg(data.candidates[0].content.parts[0].text, "bot");
                 } else {
-                    addMsg("Erro de protocolo. Verifique os créditos da API.", "bot");
+                    addMsg("Erro: Certifique-se de que os termos foram aceitos no Google AI Studio.", "bot");
                 }
             } catch (e) {
-                loader.style.display = "none";
-                addMsg("Conexão interrompida.", "bot");
+                addMsg("Falha crítica na conexão de rede.", "bot");
             }
         }
 
@@ -151,25 +123,6 @@
             div.innerText = t;
             flow.appendChild(div);
             flow.scrollTop = flow.scrollHeight;
-        }
-
-        // EFEITO DE DIGITAÇÃO PARA PARECER IA DE VERDADE
-        function typeWrite(t, type) {
-            const flow = document.getElementById('chat-flow');
-            const div = document.createElement('div');
-            div.className = `msg ${type}`;
-            flow.appendChild(div);
-            
-            let i = 0;
-            function write() {
-                if (i < t.length) {
-                    div.innerText += t.charAt(i);
-                    i++;
-                    setTimeout(write, 10); // Velocidade da escrita
-                    flow.scrollTop = flow.scrollHeight;
-                }
-            }
-            write();
         }
 
         document.getElementById('user-in').addEventListener("keypress", (e) => {
